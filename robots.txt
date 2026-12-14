@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://zzzwww3.github.io/webtools-lab/sitemap.xml

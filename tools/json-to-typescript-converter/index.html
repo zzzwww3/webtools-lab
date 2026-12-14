@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>JSON to TypeScript Interface &amp; Zod Schema Generator | ZeroCost Utility Lab</title>
+<meta name="description" content="Convert any nested JSON payload into clean TypeScript interfaces and runtime Zod schemas instantly in your browser. 100% client-side." />
+<link rel="canonical" href="https://zzzwww3.github.io/webtools-lab/tools/json-to-typescript-converter/" />
+<style>
+:root{--bg:#0b1120;--card:#111827;--muted:#94a3b8;--text:#f8fafc;--accent:#14b8a6;--accent2:#38bdf8;--border:#1e293b}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.65}
+a{color:var(--accent2);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:940px;margin:0 auto;padding:24px 16px 64px}
+.nav{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;border-bottom:1px solid var(--border);padding-bottom:14px;margin-bottom:24px}
+.brand{font-weight:800;font-size:18px;color:var(--text)}
+.nav-links{display:flex;gap:14px;font-size:14px}
+.badge{display:inline-block;background:rgba(20,184,166,.14);color:#5eead4;border:1px solid rgba(20,184,166,.35);border-radius:999px;padding:4px 12px;font-size:12px;font-weight:700}
+h1{font-size:clamp(24px,3.2vw,34px);line-height:1.25;margin:10px 0 8px}
+.lead{color:var(--muted);font-size:16px;margin:0 0 22px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;margin:18px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+label{display:block;font-size:13px;font-weight:600;color:#cbd5e1;margin-bottom:6px}
+input,select,textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#f8fafc;font-size:14px;font-family:inherit}
+textarea{min-height:130px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+button,.btn{display:inline-block;background:var(--accent);color:#042f2e;border:none;border-radius:8px;padding:10px 16px;font-weight:700;font-size:14px;cursor:pointer}
+button:hover,.btn:hover{filter:brightness(1.08);text-decoration:none}
+.btn-ghost{background:#1e293b;color:#e2e8f0}
+pre{background:#020617;border:1px solid var(--border);border-radius:10px;padding:14px;overflow-x:auto;font-size:13px;color:#e2e8f0}
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:14px}
+.kpi{background:#0f172a;border:1px solid var(--border);border-radius:10px;padding:12px}
+.kpi-lbl{font-size:12px;color:var(--muted);text-transform:uppercase}
+.kpi-val{font-size:22px;font-weight:800;color:#5eead4;margin-top:4px}
+h2{font-size:20px;margin:28px 0 10px;border-left:4px solid var(--accent);padding-left:10px}
+.faq{border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:10px 0;background:var(--card)}
+.faq-q{font-weight:700;margin:0 0 6px}
+.faq-a{margin:0;color:#cbd5e1;font-size:14px}
+.footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--border);font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="nav">
+    <a class="brand" href="../../index.html">ZeroCost Utility Lab</a>
+    <div class="nav-links">
+      <a href="../../index.html">All Tools</a>
+      <a href="../../about.html">About</a>
+      <a href="../../privacy.html">Privacy</a>
+      
+    </div>
+  </nav>
+
+  <span class="badge">Developer Tools · 100% Client-Side</span>
+  <h1>JSON to TypeScript Interface &amp; Zod Schema Generator</h1>
+  <p class="lead">Convert nested JSON payloads into clean TypeScript interfaces and runtime Zod schemas instantly in your browser.</p>
+
+  <div class="card">
+  <div class="tool-controls">
+    <div class="control-group">
+      <label for="root-name">Root Type Name</label>
+      <input id="root-name" type="text" value="ApiResponse" placeholder="ApiResponse" />
+    </div>
+    <div class="control-options">
+      <label><input id="opt-export" type="checkbox" checked /> Export declarations</label>
+      <label><input id="opt-use-type" type="checkbox" /> Use type instead of interface</label>
+      <label><input id="opt-zod-infer" type="checkbox" checked /> Include z.infer type</label>
+    </div>
+    <div class="control-actions">
+      <button id="btn-convert" type="button">Generate</button>
+      <button id="btn-format" type="button">Format JSON</button>
+      <button id="btn-sample" type="button">Load Sample</button>
+      <button id="btn-clear" type="button">Clear</button>
+    </div>
+  </div>
+
+  <div id="error-banner" class="error-banner" role="alert" hidden></div>
+
+  <div class="tool-grid">
+    <div class="panel">
+      <div class="panel-header">
+        <label for="json-input">JSON Input</label>
+      </div>
+      <textarea id="json-input" rows="16" spellcheck="false" placeholder="Paste your JSON payload here..."></textarea>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <span>TypeScript Interfaces</span>
+        <button id="btn-copy-ts" type="button">Copy TS</button>
+      </div>
+      <pre><code id="ts-output"></code></pre>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <span>Zod Schema</span>
+        <button id="btn-copy-zod" type="button">Copy Zod</button>
+      </div>
+      <pre><code id="zod-output"></code></pre>
+    </div>
+  </div>
+
+  <p id="tool-status" class="tool-status" aria-live="polite"></p>
+</div>
+
+  
+
+  <h2>How Type Inference and Schema Ordering Work</h2><p>The generator parses your JSON with the browser&#x27;s native JSON.parse engine and recursively walks every value to build an abstract type tree. Primitive values map directly to string, number, boolean, or null. Nested objects are extracted into named interfaces and z.object definitions so deep payloads stay readable instead of collapsing into inline blocks. Because Zod schemas are runtime JavaScript constants rather than hoisted type declarations, child schemas must be declared before any parent schema that references them. The emitter sorts definitions bottom-up, placing leaf objects first and the root schema last so you can paste the output directly into a TypeScript module without reference errors.</p><h2>Handling Arrays, Unions, and Optional Fields</h2><p>Real API responses often contain arrays of objects where some keys appear only on certain items. Instead of inspecting only the first element, this tool merges the shapes of every object in an array. Keys present in all items remain required, while keys missing from at least one item become optional (? in TypeScript and .optional() in Zod). When the same property holds different types across elements, such as a string ID and a numeric ID, the generator produces a union type and a z.union validator. Empty arrays default to unknown[] and z.array(z.unknown()) so you do not lose type safety with implicit any.</p><h2>Practical Tips for Production API Validation</h2><p>TypeScript interfaces vanish at compile time, which leaves runtime boundaries like fetch responses, webhook payloads, and localStorage reads unguarded. Pairing generated interfaces with Zod schemas closes that gap: call RootSchema.safeParse(data) at your API boundary to catch unexpected nulls or missing fields before they reach UI components. If your backend returns ISO 8601 timestamps or UUIDs, refine the generated z.string() calls with .datetime() or .uuid() for stricter validation. Enable the z.infer option when you want a single source of truth where your runtime schema automatically drives your compile-time TypeScript types.</p>
+
+  <h2>Frequently Asked Questions</h2>
+  <div class="faq"><p class="faq-q">Does this tool send my JSON payload to any server?</p><p class="faq-a">No. All JSON parsing, type inference, and code generation run 100% locally in your browser using JavaScript. Your data never leaves your device.</p></div><div class="faq"><p class="faq-q">Why are child Zod schemas placed above the root schema?</p><p class="faq-a">Unlike TypeScript interfaces, Zod schemas are declared as const variables that are not hoisted. Placing nested child schemas above the parent schema prevents ReferenceError failures at runtime.</p></div><div class="faq"><p class="faq-q">How does the generator handle arrays with inconsistent object shapes?</p><p class="faq-a">It inspects every object in the array, marks keys missing from any element as optional, and merges differing value types into TypeScript unions and z.union() validators.</p></div><div class="faq"><p class="faq-q">Should I use standalone TypeScript interfaces or z.infer types?</p><p class="faq-a">If you already validate API responses with Zod at runtime, z.infer&lt;typeof Schema&gt; keeps a single source of truth. Standalone interfaces are helpful when you only need compile-time types without a runtime dependency.</p></div>
+
+  <footer class="footer">
+    <span>© 2026 ZeroCost Utility Lab · Runs 100% locally in your browser.</span>
+    <span><a href="../../about.html">About</a> · <a href="../../privacy.html">Privacy Policy</a></span>
+  </footer>
+</div>
+<script>(() => {
+  const DEFAULT_SAMPLE = JSON.stringify(
+    {
+      id: "ord_94821",
+      status: "paid",
+      totalCents: 12900,
+      isPriority: true,
+      discountCode: null,
+      customer: {
+        id: 402,
+        email: "ada@example.com",
+        tier: "pro"
+      },
+      items: [
+        { sku: "KB-01", qty: 1, price: 8900 },
+        { sku: "MS-04", qty: 2, price: 2000, giftWrap: true }
+      ],
+      tags: ["hardware", "express"]
+    },
+    null,
+    2
+  );
+
+  const jsonInput = document.getElementById("json-input");
+  const rootNameInput = document.getElementById("root-name");
+  const optExport = document.getElementById("opt-export");
+  const optUseType = document.getElementById("opt-use-type");
+  const optZodInfer = document.getElementById("opt-zod-infer");
+  const btnConvert = document.getElementById("btn-convert");
+  const btnFormat = document.getElementById("btn-format");
+  const btnSample = document.getElementById("btn-sample");
+  const btnClear = document.getElementById("btn-clear");
+  const btnCopyTs = document.getElementById("btn-copy-ts");
+  const btnCopyZod = document.getElementById("btn-copy-zod");
+  const errorBanner = document.getElementById("error-banner");
+  const toolStatus = document.getElementById("tool-status");
+  const tsOutput = document.getElementById("ts-output");
+  const zodOutput = document.getElementById("zod-output");
+
+  const IDENTIFIER_RE = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
+
+  function toPascalCase(raw, fallback = "Root") {
+    const cleaned = String(raw || "")
+      .replace(/[^A-Za-z0-9_$]+/g, " ")
+      .trim();
+    if (!cleaned) return fallback;
+    const parts = cleaned.split(/\s+/);
+    let result = parts
+      .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+      .join("");
+    if (/^[0-9]/.test(result)) {
+      result = "T" + result;
+    }
+    return result || fallback;
+  }
+
+  function formatPropKey(key) {
+    return IDENTIFIER_RE.test(key) ? key : JSON.stringify(key);
+  }
+
+  function typeKey(node) {
+    switch (node.kind) {
+      case "primitive":
+        return `prim:${node.type}`;
+      case "unknown":
+        return "unknown";
+      case "array":
+        return `arr:${typeKey(node.element)}`;
+      case "union": {
+        const keys = node.variants.map(typeKey).sort();
+        return `union:${keys.join("|")}`;
+      }
+      case "object":
+        return `obj:${node.name}`;
+      default:
+        return "unknown";
+    }
+  }
+
+  function mergeNodes(nodes) {
+    const flat = [];
+    const seen = new Set();
+
+    function pushNode(node) {
+      if (node.kind === "union") {
+        node.variants.forEach(pushNode);
+        return;
+      }
+      const key = typeKey(node);
+      if (!seen.has(key)) {
+        seen.add(key);
+        flat.push(node);
+      }
+    }
+
+    nodes.forEach(pushNode);
+    if (flat.length === 0) return { kind: "unknown" };
+    if (flat.length === 1) return flat[0];
+    return { kind: "union", variants: flat };
+  }
+
+  function inferFromJson(rootValue, rootName) {
+    const objectDefs = [];
+    const usedNames = new Set();
+
+    function allocateName(preferred) {
+      const base = toPascalCase(preferred, "Item");
+      if (!usedNames.has(base)) {
+        usedNames.add(base);
+        return base;
+      }
+      let index = 2;
+      while (usedNames.has(`${base}${index}`)) {
+        index += 1;
+      }
+      const unique = `${base}${index}`;
+      usedNames.add(unique);
+      return unique;
+    }
+
+    function isPlainObject(val) {
+      return val !== null && typeof val === "object" && !Array.isArray(val);
+    }
+
+    function buildObjectNode(items, preferredName) {
+      const name = allocateName(preferredName);
+      const keyOrder = [];
+      const keySamples = new Map();
+
+      items.forEach((obj) => {
+        Object.keys(obj).forEach((k) => {
+          if (!keySamples.has(k)) {
+            keyOrder.push(k);
+            keySamples.set(k, []);
+          }
+          keySamples.get(k).push(obj[k]);
+        });
+      });
+
+      const fields = keyOrder.map((key) => {
+        const values = keySamples.get(key);
+        const optional = values.length < items.length;
+        const childName = toPascalCase(key, "Nested");
+        const inferredTypes = values.map((v) => walk(v, childName));
+        const merged = mergeNodes(inferredTypes);
+        return { key, optional, node: merged };
+      });
+
+      const def = { kind: "object", name, fields };
+      objectDefs.push(def);
+      return def;
+    }
+
+    function walk(value, hintName) {
+      if (value === null) {
+        return { kind: "primitive", type: "null" };
+      }
+      if (Array.isArray(value)) {
+        if (value.length === 0) {
+          return { kind: "array", element: { kind: "unknown" } };
+        }
+        const objects = value.filter(isPlainObject);
+        const nonObjects = value.filter((v) => !isPlainObject(v));
+        const variants = [];
+
+        if (objects.length > 0) {
+          const itemHint = hintName.endsWith("s") && hintName.length > 1
+            ? hintName.slice(0, -1)
+            : `${hintName}Item`;
+          variants.push(buildObjectNode(objects, itemHint));
+        }
+
+        nonObjects.forEach((item) => {
+          variants.push(walk(item, `${hintName}Item`));
+        });
+
+        return { kind: "array", element: mergeNodes(variants) };
+      }
+      if (isPlainObject(value)) {
+        return buildObjectNode([value], hintName);
+      }
+      const t = typeof value;
+      if (t === "string" || t === "number" || t === "boolean") {
+        return { kind: "primitive", type: t };
+      }
+      return { kind: "unknown" };
+    }
+
+    const rootNode = walk(rootValue, rootName);
+    return { rootNode, objectDefs };
+  }
+
+  function renderTsType(node) {
+    switch (node.kind) {
+      case "primitive":
+        return node.type;
+      case "unknown":
+        return "unknown";
+      case "object":
+        return node.name;
+      case "array": {
+        const inner = renderTsType(node.element);
+        if (node.element.kind === "union") {
+          return `(${inner})[]`;
+        }
+        return `${inner}[]`;
+      }
+      case "union":
+        return node.variants.map(renderTsType).join(" | ");
+      default:
+        return "unknown";
+    }
+  }
+
+  function renderZodExpr(node) {
+    switch (node.kind) {
+      case "primitive":
+        if (node.type === "string") return "z.string()";
+        if (node.type === "number") return "z.number()";
+        if (node.type === "boolean") return "z.boolean()";
+        if (node.type === "null") return "z.null()";
+        return "z.unknown()";
+      case "unknown":
+        return "z.unknown()";
+      case "object":
+        return `${node.name}Schema`;
+      case "array":
+        return `z.array(${renderZodExpr(node.element)})`;
+      case "union": {
+        const nonNull = node.variants.filter(
+          (v) => !(v.kind === "primitive" && v.type === "null")
+        );
+        const hasNull = nonNull.length < node.variants.length;
+        if (hasNull && nonNull.length === 1) {
+          return `${renderZodExpr(nonNull[0])}.nullable()`;
+        }
+        const parts = node.variants.map(renderZodExpr);
+        return `z.union([${parts.join(", ")}])`;
+      }
+      default:
+        return "z.unknown()";
+    }
+  }
+
+  function generateCode(jsonValue, options) {
+    const rootName = toPascalCase(options.rootName, "ApiResponse");
+    const prefix = options.exportDecl ? "export " : "";
+    const { rootNode, objectDefs } = inferFromJson(jsonValue, rootName);
+
+    const tsBlocks = objectDefs.map((def) => {
+      const lines = def.fields.map((f) => {
+        const opt = f.optional ? "?" : "";
+        return `  ${formatPropKey(f.key)}${opt}: ${renderTsType(f.node)};`;
+      });
+      if (options.useType) {
+        return `${prefix}type ${def.name} = {\n${lines.join("\n")}\n};`;
+      }
+      return `${prefix}interface ${def.name} {\n${lines.join("\n")}\n}`;
+    });
+
+    if (rootNode.kind !== "object") {
+      tsBlocks.push(`${prefix}type ${rootName} = ${renderTsType(rootNode)};`);
+    }
+
+    const zodBlocks = [
+      `import { z } from "zod";`,
+      ...objectDefs.map((def) => {
+        const lines = def.fields.map((f) => {
+          const expr = renderZodExpr(f.node);
+          const finalExpr = f.optional ? `${expr}.optional()` : expr;
+          return `  ${formatPropKey(f.key)}: ${finalExpr},`;
+        });
+        return `${prefix}const ${def.name}Schema = z.object({\n${lines.join("\n")}\n});`;
+      })
+    ];
+
+    const rootSchemaName = `${rootName}Schema`;
+    if (rootNode.kind !== "object") {
+      zodBlocks.push(`${prefix}const ${rootSchemaName} = ${renderZodExpr(rootNode)};`);
+    }
+
+    if (options.includeInfer) {
+      zodBlocks.push(
+        `${prefix}type ${rootName}Inferred = z.infer<typeof ${rootSchemaName}>;`
+      );
+    }
+
+    return {
+      tsCode: tsBlocks.join("\n\n"),
+      zodCode: zodBlocks.join("\n\n"),
+      objectCount: objectDefs.length
+    };
+  }
+
+  function showError(message) {
+    errorBanner.textContent = message;
+    errorBanner.hidden = false;
+  }
+
+  function clearError() {
+    errorBanner.textContent = "";
+    errorBanner.hidden = true;
+  }
+
+  function runConversion() {
+    const raw = jsonInput.value.trim();
+    if (!raw) {
+      showError("Enter a JSON payload to generate TypeScript and Zod output.");
+      tsOutput.textContent = "";
+      zodOutput.textContent = "";
+      toolStatus.textContent = "Waiting for valid JSON input.";
+      return;
+    }
+
+    let parsed;
+    try {
+      parsed = JSON.parse(raw);
+    } catch (err) {
+      showError(`Invalid JSON: ${err.message}`);
+      toolStatus.textContent = "Fix JSON syntax errors to regenerate output.";
+      return;
+    }
+
+    clearError();
+    const result = generateCode(parsed, {
+      rootName: rootNameInput.value,
+      exportDecl: optExport.checked,
+      useType: optUseType.checked,
+      includeInfer: optZodInfer.checked
+    });
+
+    tsOutput.textContent = result.tsCode;
+    zodOutput.textContent = result.zodCode;
+    const noun = result.objectCount === 1 ? "object" : "objects";
+    toolStatus.textContent = `Generated ${result.objectCount} ${noun} for TypeScript and Zod.`;
+  }
+
+  function formatInputJson() {
+    try {
+      const parsed = JSON.parse(jsonInput.value);
+      jsonInput.value = JSON.stringify(parsed, null, 2);
+      clearError();
+      runConversion();
+    } catch (err) {
+      showError(`Cannot format invalid JSON: ${err.message}`);
+    }
+  }
+
+  function copyText(element, button, label) {
+    const text = element.textContent || "";
+    if (!text) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => {
+        button.textContent = "Copied";
+        setTimeout(() => {
+          button.textContent = label;
+        }, 1500);
+      });
+    }
+  }
+
+  jsonInput.value = DEFAULT_SAMPLE;
+
+  jsonInput.addEventListener("input", runConversion);
+  rootNameInput.addEventListener("input", runConversion);
+  optExport.addEventListener("change", runConversion);
+  optUseType.addEventListener("change", runConversion);
+  optZodInfer.addEventListener("change", runConversion);
+  btnConvert.addEventListener("click", runConversion);
+  btnFormat.addEventListener("click", formatInputJson);
+  btnSample.addEventListener("click", () => {
+    jsonInput.value = DEFAULT_SAMPLE;
+    rootNameInput.value = "ApiResponse";
+    runConversion();
+  });
+  btnClear.addEventListener("click", () => {
+    jsonInput.value = "";
+    runConversion();
+  });
+  btnCopyTs.addEventListener("click", () => {
+    copyText(tsOutput, btnCopyTs, "Copy TS");
+  });
+  btnCopyZod.addEventListener("click", () => {
+    copyText(zodOutput, btnCopyZod, "Copy Zod");
+  });
+
+  runConversion();
+})();</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "JSON to TypeScript Interface & Zod Schema Generator", "url": "https://zzzwww3.github.io/webtools-lab/tools/json-to-typescript-converter/", "applicationCategory": "UtilitiesApplication", "operatingSystem": "All", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does this tool send my JSON payload to any server?", "acceptedAnswer": {"@type": "Answer", "text": "No. All JSON parsing, type inference, and code generation run 100% locally in your browser using JavaScript. Your data never leaves your device."}}, {"@type": "Question", "name": "Why are child Zod schemas placed above the root schema?", "acceptedAnswer": {"@type": "Answer", "text": "Unlike TypeScript interfaces, Zod schemas are declared as const variables that are not hoisted. Placing nested child schemas above the parent schema prevents ReferenceError failures at runtime."}}, {"@type": "Question", "name": "How does the generator handle arrays with inconsistent object shapes?", "acceptedAnswer": {"@type": "Answer", "text": "It inspects every object in the array, marks keys missing from any element as optional, and merges differing value types into TypeScript unions and z.union() validators."}}, {"@type": "Question", "name": "Should I use standalone TypeScript interfaces or z.infer types?", "acceptedAnswer": {"@type": "Answer", "text": "If you already validate API responses with Zod at runtime, z.infer<typeof Schema> keeps a single source of truth. Standalone interfaces are helpful when you only need compile-time types without a runtime dependency."}}]}</script>
+</body>
+</html>
