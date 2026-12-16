@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Freelance Hourly Rate &amp; Self-Employment Tax Calculator | ZeroCost Utility Lab</title>
+<meta name="description" content="Calculate your freelance hourly rate from target take-home pay, billable utilization, business overhead, and self-employment tax reserves." />
+<link rel="canonical" href="https://zzzwww3.github.io/webtools-lab/tools/freelance-hourly-rate-tax-calculator/" />
+<style>
+:root{--bg:#0b1120;--card:#111827;--muted:#94a3b8;--text:#f8fafc;--accent:#14b8a6;--accent2:#38bdf8;--border:#1e293b}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.65}
+a{color:var(--accent2);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:940px;margin:0 auto;padding:24px 16px 64px}
+.nav{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;border-bottom:1px solid var(--border);padding-bottom:14px;margin-bottom:24px}
+.brand{font-weight:800;font-size:18px;color:var(--text)}
+.nav-links{display:flex;gap:14px;font-size:14px}
+.badge{display:inline-block;background:rgba(20,184,166,.14);color:#5eead4;border:1px solid rgba(20,184,166,.35);border-radius:999px;padding:4px 12px;font-size:12px;font-weight:700}
+h1{font-size:clamp(24px,3.2vw,34px);line-height:1.25;margin:10px 0 8px}
+.lead{color:var(--muted);font-size:16px;margin:0 0 22px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;margin:18px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+label{display:block;font-size:13px;font-weight:600;color:#cbd5e1;margin-bottom:6px}
+input,select,textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#f8fafc;font-size:14px;font-family:inherit}
+textarea{min-height:130px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+button,.btn{display:inline-block;background:var(--accent);color:#042f2e;border:none;border-radius:8px;padding:10px 16px;font-weight:700;font-size:14px;cursor:pointer}
+button:hover,.btn:hover{filter:brightness(1.08);text-decoration:none}
+.btn-ghost{background:#1e293b;color:#e2e8f0}
+pre{background:#020617;border:1px solid var(--border);border-radius:10px;padding:14px;overflow-x:auto;font-size:13px;color:#e2e8f0}
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:14px}
+.kpi{background:#0f172a;border:1px solid var(--border);border-radius:10px;padding:12px}
+.kpi-lbl{font-size:12px;color:var(--muted);text-transform:uppercase}
+.kpi-val{font-size:22px;font-weight:800;color:#5eead4;margin-top:4px}
+h2{font-size:20px;margin:28px 0 10px;border-left:4px solid var(--accent);padding-left:10px}
+.faq{border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:10px 0;background:var(--card)}
+.faq-q{font-weight:700;margin:0 0 6px}
+.faq-a{margin:0;color:#cbd5e1;font-size:14px}
+.footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--border);font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="nav">
+    <a class="brand" href="../../index.html">ZeroCost Utility Lab</a>
+    <div class="nav-links">
+      <a href="../../index.html">All Tools</a>
+      <a href="../../about.html">About</a>
+      <a href="../../privacy.html">Privacy</a>
+      
+    </div>
+  </nav>
+
+  <span class="badge">Finance &amp; Business · 100% Client-Side</span>
+  <h1>Freelance Hourly Rate &amp; Self-Employment Tax Calculator</h1>
+  <p class="lead">Turn your target take-home pay, overhead, billable utilization, and tax buffer into an accurate freelance hourly and day rate.</p>
+
+  <div class="card">
+  <div class="grid">
+    <div>
+      <label for="rate-target-net">Target Annual Net Income ($)</label>
+      <input id="rate-target-net" type="number" min="0" step="1000" value="85000" />
+    </div>
+    <div>
+      <label for="rate-overhead">Annual Business Overhead ($)</label>
+      <input id="rate-overhead" type="number" min="0" step="500" value="8400" />
+    </div>
+    <div>
+      <label for="rate-tax-pct">Effective Tax &amp; SE Buffer (%)</label>
+      <input id="rate-tax-pct" type="number" min="0" max="94" step="0.5" value="28" />
+    </div>
+    <div>
+      <label for="rate-weeks">Working Weeks per Year</label>
+      <input id="rate-weeks" type="number" min="1" max="52" step="1" value="48" />
+    </div>
+    <div>
+      <label for="rate-hours-week">Total Work Hours per Week</label>
+      <input id="rate-hours-week" type="number" min="1" max="168" step="1" value="40" />
+    </div>
+    <div>
+      <label for="rate-utilization">Billable Utilization (%)</label>
+      <input id="rate-utilization" type="number" min="1" max="100" step="1" value="65" />
+    </div>
+  </div>
+
+  <div class="actions">
+    <button id="rate-calc-btn" type="button">Calculate Rate</button>
+    <button id="rate-reset-btn" type="button">Reset Defaults</button>
+  </div>
+
+  <p id="rate-error" role="alert" hidden></p>
+
+  <div class="results" aria-live="polite">
+    <div>
+      <span>Required Hourly Rate</span>
+      <strong id="rate-hourly-out">--</strong>
+    </div>
+    <div>
+      <span>Standard Day Rate (8h)</span>
+      <strong id="rate-day-out">--</strong>
+    </div>
+    <div>
+      <span>Required Annual Gross</span>
+      <strong id="rate-gross-out">--</strong>
+    </div>
+    <div>
+      <span>Annual Tax Reserve</span>
+      <strong id="rate-tax-out">--</strong>
+    </div>
+    <div>
+      <span>Monthly Gross Target</span>
+      <strong id="rate-monthly-out">--</strong>
+    </div>
+    <div>
+      <span>Billable Hours / Year</span>
+      <strong id="rate-billable-hrs-out">--</strong>
+    </div>
+    <div>
+      <span>Non-Billable Hours / Year</span>
+      <strong id="rate-nonbillable-hrs-out">--</strong>
+    </div>
+    <div>
+      <span>Net Take-Home Share</span>
+      <strong id="rate-takehome-pct-out">--</strong>
+    </div>
+  </div>
+</div>
+
+  
+
+  <h2>How the Rate Formula Accounts for Deductible Overhead</h2><p>Most beginners divide their desired salary by 2,080 annual hours, which severely underprices freelance work. This calculator separates deductible business expenses from taxable profit. First, it grosses up your target net income using the formula Target Net divided by (1 minus Tax Rate) to find the pre-tax profit required. Because software subscriptions, equipment, and insurance reduce taxable income, annual overhead is added after the tax gross-up rather than before. Finally, total required gross revenue is divided by actual billable hours, not total hours worked. This ensures every client invoice covers take-home pay, quarterly tax payments, and operating costs.</p><h2>Why Billable Utilization Drives Your Real Hourly Floor</h2><p>Working 40 hours a week does not mean billing 40 hours. Solo consultants typically spend 25% to 40% of their week on unpaid activities: writing proposals, invoicing, bookkeeping, client discovery calls, and skill maintenance. At 48 working weeks and 40 hours per week, a 65% utilization rate yields 1,248 billable hours per year rather than 1,920. Dropping utilization from 80% to 50% raises your required hourly rate by 60% to hit the exact same net income. Tracking your real billable ratio for two months gives a far more reliable baseline than optimistic estimates.</p><h2>Handling Self-Employment Tax and Edge Cases</h2><p>In the United States, self-employment tax adds 15.3% on 92.35% of net earnings before federal and state income taxes apply, though half of the self-employment tax is deductible. Entering a combined effective buffer between 25% and 35% covers most solo earners, while high-tax states or brackets may require 38% to 42%. Watch for edge cases: if you take unpaid parental leave, reduce working weeks rather than utilization. If you sell fixed-fee retainers, multiply your calculated hourly rate by estimated scope hours plus a 15% buffer for revision rounds.</p>
+
+  <h2>Frequently Asked Questions</h2>
+  <div class="faq"><p class="faq-q">What is a realistic billable utilization rate for freelancers?</p><p class="faq-a">Most full-time solo freelancers achieve between 60% and 70% billable utilization across a full year. Beginners often average 45% to 55% because client acquisition, admin, and invoicing take more time than expected, while established retainers can push utilization toward 75% to 80%.</p></div><div class="faq"><p class="faq-q">How do I estimate my self-employment tax percentage?</p><p class="faq-a">Start with your combined federal, state, and self-employment (or local social contribution) effective rate. In the US, many solo earners set aside 25% to 30% of net profit for moderate incomes, or 32% to 40% in higher brackets or high-tax states. Using your prior year effective tax rate from your return is the most accurate baseline.</p></div><div class="faq"><p class="faq-q">Should I add business expenses before or after calculating taxes?</p><p class="faq-a">Add deductible business overhead after grossing up your net income for taxes. Legitimate operating costs like software, hardware, and liability insurance reduce taxable profit, so you only need to apply the tax buffer to your target take-home pay.</p></div><div class="faq"><p class="faq-q">How do I convert my hourly rate into a day rate or project quote?</p><p class="faq-a">Multiply your required hourly rate by 8 for a standard full-day rate, or by 7 for a conservative 7-hour billable day. For fixed-price projects, multiply the hourly rate by your estimated hours and add a 15% to 20% contingency buffer for scope revisions and communication.</p></div>
+
+  <footer class="footer">
+    <span>© 2026 ZeroCost Utility Lab · Runs 100% locally in your browser.</span>
+    <span><a href="../../about.html">About</a> · <a href="../../privacy.html">Privacy Policy</a></span>
+  </footer>
+</div>
+<script>(() => {
+  const DEFAULTS = {
+    targetNet: 85000,
+    overhead: 8400,
+    taxPct: 28,
+    weeks: 48,
+    hoursWeek: 40,
+    utilization: 65,
+  };
+
+  const els = {
+    targetNet: document.getElementById('rate-target-net'),
+    overhead: document.getElementById('rate-overhead'),
+    taxPct: document.getElementById('rate-tax-pct'),
+    weeks: document.getElementById('rate-weeks'),
+    hoursWeek: document.getElementById('rate-hours-week'),
+    utilization: document.getElementById('rate-utilization'),
+    calcBtn: document.getElementById('rate-calc-btn'),
+    resetBtn: document.getElementById('rate-reset-btn'),
+    error: document.getElementById('rate-error'),
+    hourlyOut: document.getElementById('rate-hourly-out'),
+    dayOut: document.getElementById('rate-day-out'),
+    grossOut: document.getElementById('rate-gross-out'),
+    taxOut: document.getElementById('rate-tax-out'),
+    monthlyOut: document.getElementById('rate-monthly-out'),
+    billableHrsOut: document.getElementById('rate-billable-hrs-out'),
+    nonbillableHrsOut: document.getElementById('rate-nonbillable-hrs-out'),
+    takehomePctOut: document.getElementById('rate-takehome-pct-out'),
+  };
+
+  const currencyFmt = new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    maximumFractionDigits: 2,
+  });
+
+  const wholeCurrencyFmt = new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    maximumFractionDigits: 0,
+  });
+
+  const numberFmt = new Intl.NumberFormat('en-US', {
+    maximumFractionDigits: 0,
+  });
+
+  function clearOutputs() {
+    const placeholders = [
+      els.hourlyOut,
+      els.dayOut,
+      els.grossOut,
+      els.taxOut,
+      els.monthlyOut,
+      els.billableHrsOut,
+      els.nonbillableHrsOut,
+      els.takehomePctOut,
+    ];
+    for (const el of placeholders) {
+      el.textContent = '--';
+    }
+  }
+
+  function calculate() {
+    const targetNet = Number(els.targetNet.value);
+    const overhead = Number(els.overhead.value);
+    const taxPct = Number(els.taxPct.value);
+    const weeks = Number(els.weeks.value);
+    const hoursWeek = Number(els.hoursWeek.value);
+    const utilization = Number(els.utilization.value);
+
+    if (
+      !Number.isFinite(targetNet) || targetNet < 0 ||
+      !Number.isFinite(overhead) || overhead < 0 ||
+      !Number.isFinite(taxPct) || taxPct < 0 || taxPct >= 95 ||
+      !Number.isFinite(weeks) || weeks <= 0 || weeks > 52 ||
+      !Number.isFinite(hoursWeek) || hoursWeek <= 0 || hoursWeek > 168 ||
+      !Number.isFinite(utilization) || utilization <= 0 || utilization > 100
+    ) {
+      els.error.textContent = 'Enter valid positive numbers (tax rate < 95%, weeks 1-52, utilization 1-100%).';
+      els.error.hidden = false;
+      clearOutputs();
+      return;
+    }
+
+    els.error.hidden = true;
+    els.error.textContent = '';
+
+    const taxRate = taxPct / 100;
+    const utilRate = utilization / 100;
+
+    const totalHours = weeks * hoursWeek;
+    const billableHours = totalHours * utilRate;
+    const nonBillableHours = totalHours - billableHours;
+
+    const preTaxProfit = targetNet / (1 - taxRate);
+    const taxReserve = preTaxProfit - targetNet;
+    const requiredGross = preTaxProfit + overhead;
+    const hourlyRate = requiredGross / billableHours;
+    const dayRate = hourlyRate * 8;
+    const monthlyGross = requiredGross / 12;
+    const takeHomePct = requiredGross > 0 ? (targetNet / requiredGross) * 100 : 0;
+
+    els.hourlyOut.textContent = currencyFmt.format(hourlyRate) + '/hr';
+    els.dayOut.textContent = currencyFmt.format(dayRate) + '/day';
+    els.grossOut.textContent = wholeCurrencyFmt.format(requiredGross);
+    els.taxOut.textContent = wholeCurrencyFmt.format(taxReserve);
+    els.monthlyOut.textContent = wholeCurrencyFmt.format(monthlyGross);
+    els.billableHrsOut.textContent = numberFmt.format(billableHours) + ' hrs/yr';
+    els.nonbillableHrsOut.textContent = numberFmt.format(nonBillableHours) + ' hrs/yr';
+    els.takehomePctOut.textContent = takeHomePct.toFixed(1) + '%';
+  }
+
+  function resetDefaults() {
+    els.targetNet.value = String(DEFAULTS.targetNet);
+    els.overhead.value = String(DEFAULTS.overhead);
+    els.taxPct.value = String(DEFAULTS.taxPct);
+    els.weeks.value = String(DEFAULTS.weeks);
+    els.hoursWeek.value = String(DEFAULTS.hoursWeek);
+    els.utilization.value = String(DEFAULTS.utilization);
+    calculate();
+  }
+
+  const inputs = [
+    els.targetNet,
+    els.overhead,
+    els.taxPct,
+    els.weeks,
+    els.hoursWeek,
+    els.utilization,
+  ];
+
+  for (const input of inputs) {
+    input.addEventListener('input', calculate);
+  }
+
+  els.calcBtn.addEventListener('click', calculate);
+  els.resetBtn.addEventListener('click', resetDefaults);
+
+  calculate();
+})();</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Freelance Hourly Rate & Self-Employment Tax Calculator", "url": "https://zzzwww3.github.io/webtools-lab/tools/freelance-hourly-rate-tax-calculator/", "applicationCategory": "UtilitiesApplication", "operatingSystem": "All", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is a realistic billable utilization rate for freelancers?", "acceptedAnswer": {"@type": "Answer", "text": "Most full-time solo freelancers achieve between 60% and 70% billable utilization across a full year. Beginners often average 45% to 55% because client acquisition, admin, and invoicing take more time than expected, while established retainers can push utilization toward 75% to 80%."}}, {"@type": "Question", "name": "How do I estimate my self-employment tax percentage?", "acceptedAnswer": {"@type": "Answer", "text": "Start with your combined federal, state, and self-employment (or local social contribution) effective rate. In the US, many solo earners set aside 25% to 30% of net profit for moderate incomes, or 32% to 40% in higher brackets or high-tax states. Using your prior year effective tax rate from your return is the most accurate baseline."}}, {"@type": "Question", "name": "Should I add business expenses before or after calculating taxes?", "acceptedAnswer": {"@type": "Answer", "text": "Add deductible business overhead after grossing up your net income for taxes. Legitimate operating costs like software, hardware, and liability insurance reduce taxable profit, so you only need to apply the tax buffer to your target take-home pay."}}, {"@type": "Question", "name": "How do I convert my hourly rate into a day rate or project quote?", "acceptedAnswer": {"@type": "Answer", "text": "Multiply your required hourly rate by 8 for a standard full-day rate, or by 7 for a conservative 7-hour billable day. For fixed-price projects, multiply the hourly rate by your estimated hours and add a 15% to 20% contingency buffer for scope revisions and communication."}}]}</script>
+</body>
+</html>
