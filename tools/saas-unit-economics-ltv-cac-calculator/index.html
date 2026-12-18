@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>SaaS Unit Economics Calculator (LTV, CAC, Payback &amp; Churn) | ZeroCost Utility Lab</title>
+<meta name="description" content="Calculate SaaS LTV, LTV:CAC ratio, CAC payback months, and net dollar retention with an interactive churn sensitivity table. Free, instant, client-side." />
+<link rel="canonical" href="https://zzzwww3.github.io/webtools-lab/tools/saas-unit-economics-ltv-cac-calculator/" />
+<style>
+:root{--bg:#0b1120;--card:#111827;--muted:#94a3b8;--text:#f8fafc;--accent:#14b8a6;--accent2:#38bdf8;--border:#1e293b}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.65}
+a{color:var(--accent2);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:940px;margin:0 auto;padding:24px 16px 64px}
+.nav{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;border-bottom:1px solid var(--border);padding-bottom:14px;margin-bottom:24px}
+.brand{font-weight:800;font-size:18px;color:var(--text)}
+.nav-links{display:flex;gap:14px;font-size:14px}
+.badge{display:inline-block;background:rgba(20,184,166,.14);color:#5eead4;border:1px solid rgba(20,184,166,.35);border-radius:999px;padding:4px 12px;font-size:12px;font-weight:700}
+h1{font-size:clamp(24px,3.2vw,34px);line-height:1.25;margin:10px 0 8px}
+.lead{color:var(--muted);font-size:16px;margin:0 0 22px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;margin:18px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+label{display:block;font-size:13px;font-weight:600;color:#cbd5e1;margin-bottom:6px}
+input,select,textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#f8fafc;font-size:14px;font-family:inherit}
+textarea{min-height:130px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+button,.btn{display:inline-block;background:var(--accent);color:#042f2e;border:none;border-radius:8px;padding:10px 16px;font-weight:700;font-size:14px;cursor:pointer}
+button:hover,.btn:hover{filter:brightness(1.08);text-decoration:none}
+.btn-ghost{background:#1e293b;color:#e2e8f0}
+pre{background:#020617;border:1px solid var(--border);border-radius:10px;padding:14px;overflow-x:auto;font-size:13px;color:#e2e8f0}
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:14px}
+.kpi{background:#0f172a;border:1px solid var(--border);border-radius:10px;padding:12px}
+.kpi-lbl{font-size:12px;color:var(--muted);text-transform:uppercase}
+.kpi-val{font-size:22px;font-weight:800;color:#5eead4;margin-top:4px}
+h2{font-size:20px;margin:28px 0 10px;border-left:4px solid var(--accent);padding-left:10px}
+.faq{border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:10px 0;background:var(--card)}
+.faq-q{font-weight:700;margin:0 0 6px}
+.faq-a{margin:0;color:#cbd5e1;font-size:14px}
+.footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--border);font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="nav">
+    <a class="brand" href="../../index.html">ZeroCost Utility Lab</a>
+    <div class="nav-links">
+      <a href="../../index.html">All Tools</a>
+      <a href="../../about.html">About</a>
+      <a href="../../privacy.html">Privacy</a>
+      
+    </div>
+  </nav>
+
+  <span class="badge">Finance &amp; Business · 100% Client-Side</span>
+  <h1>SaaS Unit Economics Calculator (LTV, CAC, Payback &amp; Churn)</h1>
+  <p class="lead">Model SaaS LTV, LTV:CAC ratio, CAC payback period, and 12-month MRR retention sensitivity in real time.</p>
+
+  <div class="card">
+  <div class="tool-grid">
+    <div class="input-group">
+      <label for="arpa-input">Monthly ARPA ($)</label>
+      <input id="arpa-input" type="number" min="1" step="1" value="149" />
+    </div>
+    <div class="input-group">
+      <label for="gm-input">Gross Margin (%)</label>
+      <input id="gm-input" type="number" min="1" max="100" step="0.5" value="80" />
+    </div>
+    <div class="input-group">
+      <label for="churn-input">Monthly Gross Churn (%)</label>
+      <input id="churn-input" type="number" min="0.1" max="100" step="0.1" value="2.5" />
+    </div>
+    <div class="input-group">
+      <label for="expansion-input">Monthly Expansion Rate (%)</label>
+      <input id="expansion-input" type="number" min="0" max="100" step="0.1" value="1.0" />
+    </div>
+    <div class="input-group">
+      <label for="cac-input">Customer Acquisition Cost (CAC, $)</label>
+      <input id="cac-input" type="number" min="0" step="10" value="1200" />
+    </div>
+  </div>
+
+  <div class="button-row">
+    <button id="calc-btn" type="button">Calculate</button>
+    <button id="reset-btn" type="button">Reset Defaults</button>
+  </div>
+
+  <p id="error-msg" role="alert" aria-live="polite"></p>
+
+  <div class="results-grid">
+    <div class="metric-box">
+      <span class="metric-label">Customer LTV (Gross Margin)</span>
+      <strong id="ltv-output">$4,768</strong>
+    </div>
+    <div class="metric-box">
+      <span class="metric-label">LTV : CAC Ratio</span>
+      <strong id="ltv-cac-output">3.97x</strong>
+    </div>
+    <div class="metric-box">
+      <span class="metric-label">CAC Payback Period</span>
+      <strong id="payback-output">10.1 mo</strong>
+    </div>
+    <div class="metric-box">
+      <span class="metric-label">Avg. Customer Lifetime</span>
+      <strong id="lifetime-output">40.0 mo</strong>
+    </div>
+    <div class="metric-box">
+      <span class="metric-label">Annual NRR (Net Retention)</span>
+      <strong id="nrr-output">83.4%</strong>
+    </div>
+    <div class="metric-box">
+      <span class="metric-label">Gross Profit / Account</span>
+      <strong id="gross-profit-output">$119.20/mo</strong>
+    </div>
+  </div>
+
+  <div class="status-banner">
+    <span>Unit Economics Health: </span>
+    <strong id="health-status">Healthy (Strong Unit Economics)</strong>
+  </div>
+
+  <div class="table-wrapper">
+    <h3>Monthly Churn Sensitivity (Holding ARPA, Margin &amp; Expansion Constant)</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Gross Churn</th>
+          <th>Avg. Lifetime</th>
+          <th>LTV</th>
+          <th>LTV : CAC</th>
+          <th>12-Mo Retained MRR</th>
+        </tr>
+      </thead>
+      <tbody id="sensitivity-body"></tbody>
+    </table>
+  </div>
+</div>
+
+  
+
+  <h2>How Gross-Margin LTV and Payback Work</h2><p>This calculator computes unit economics on a gross-margin basis rather than top-line revenue. First, it multiplies monthly ARPA by your Gross Margin percentage to find monthly gross profit per customer. Dividing that monthly gross profit by your Monthly Gross Churn rate yields Customer Lifetime Value (LTV), because average customer lifespan equals 1 divided by monthly churn. Dividing Customer Acquisition Cost (CAC) by monthly gross profit gives the CAC Payback period in months. Finally, subtracting your Monthly Expansion Rate from Gross Churn produces Net Monthly Churn, which is compounded over 12 months to estimate Annual Net Revenue Retention (NRR).</p><h2>Edge Cases: Zero Churn and Negative Net Churn</h2><p>Standard SaaS formulas break down at extreme churn values. If Monthly Gross Churn is 0%, the 1 / Churn lifetime formula approaches infinity and produces an unrealistic LTV. Similarly, when expansion revenue exceeds gross churn, net churn becomes negative, making net-churn LTV undefined. To avoid distorted outputs, this tool anchors LTV on gross churn while tracking expansion separately through NRR. For early-stage companies with fewer than 12 months of cohort history or volatile churn, cap assumed customer lifetime at 36 to 60 months when presenting unit economics to investors or lenders.</p><h2>Interpreting Benchmarks and Churn Sensitivity</h2><p>An LTV:CAC ratio between 3.0x and 5.0x indicates sustainable growth. Ratios below 3.0x suggest high acquisition costs or weak retention, while ratios above 6.0x often mean you are under-investing in sales and marketing. For capital efficiency, aim for a CAC payback period under 12 months in SMB SaaS, or up to 18 months in enterprise segments with annual contracts. Use the sensitivity table to see how a 0.5% change in monthly churn shifts both LTV and 12-month retained MRR, since small monthly improvements compound significantly over a full year.</p>
+
+  <h2>Frequently Asked Questions</h2>
+  <div class="faq"><p class="faq-q">Why does this calculator include Gross Margin in LTV and CAC Payback?</p><p class="faq-a">Gross Margin adjusts revenue for direct costs such as cloud hosting, third-party APIs, and customer support. Using raw ARPA without gross margin inflates LTV and makes CAC payback look faster than actual cash recovery.</p></div><div class="faq"><p class="faq-q">What happens if my Monthly Expansion Rate is higher than my Gross Churn?</p><p class="faq-a">A standard 1 / Churn formula divides by zero or turns negative when net churn is zero or negative. This tool uses Gross Churn for baseline LTV and reports Net Revenue Retention (NRR) separately so expansion does not mask logo attrition.</p></div><div class="faq"><p class="faq-q">What are healthy benchmarks for LTV:CAC ratio and CAC Payback?</p><p class="faq-a">An LTV:CAC ratio of 3:1 or higher with a CAC payback period under 12 months is widely considered healthy for SMB and mid-market SaaS. Enterprise SaaS can sustain 15 to 24 month payback if annual gross retention exceeds 90%.</p></div><div class="faq"><p class="faq-q">Which costs should be included in Customer Acquisition Cost (CAC)?</p><p class="faq-a">Include all fully loaded sales and marketing expenses for a period—ad spend, SDR and AE salaries, commissions, and marketing tools—divided by the number of new paying customers acquired in that same period.</p></div>
+
+  <footer class="footer">
+    <span>© 2026 ZeroCost Utility Lab · Runs 100% locally in your browser.</span>
+    <span><a href="../../about.html">About</a> · <a href="../../privacy.html">Privacy Policy</a></span>
+  </footer>
+</div>
+<script>(() => {
+  const arpaInput = document.getElementById("arpa-input");
+  const gmInput = document.getElementById("gm-input");
+  const churnInput = document.getElementById("churn-input");
+  const expansionInput = document.getElementById("expansion-input");
+  const cacInput = document.getElementById("cac-input");
+  const calcBtn = document.getElementById("calc-btn");
+  const resetBtn = document.getElementById("reset-btn");
+  const errorMsg = document.getElementById("error-msg");
+
+  const ltvOutput = document.getElementById("ltv-output");
+  const ltvCacOutput = document.getElementById("ltv-cac-output");
+  const paybackOutput = document.getElementById("payback-output");
+  const lifetimeOutput = document.getElementById("lifetime-output");
+  const nrrOutput = document.getElementById("nrr-output");
+  const grossProfitOutput = document.getElementById("gross-profit-output");
+  const healthStatus = document.getElementById("health-status");
+  const sensitivityBody = document.getElementById("sensitivity-body");
+
+  const DEFAULTS = {
+    arpa: "149",
+    gm: "80",
+    churn: "2.5",
+    expansion: "1.0",
+    cac: "1200"
+  };
+
+  const formatCurrency = (val) => {
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
+      maximumFractionDigits: 0
+    }).format(val);
+  };
+
+  const formatCurrencyExact = (val) => {
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }).format(val);
+  };
+
+  const getHealthLabel = (ratio, payback) => {
+    if (ratio >= 3 && payback <= 12) return "Healthy (Strong Unit Economics)";
+    if (ratio >= 3 && payback > 12) return "Slow Payback (Watch Cash Flow)";
+    if (ratio >= 1) return "Tight Margin (Optimize Churn or CAC)";
+    return "Underwater (LTV Below CAC)";
+  };
+
+  const renderSensitivity = (grossProfit, cac, baseChurn, expansion) => {
+    while (sensitivityBody.firstChild) {
+      sensitivityBody.removeChild(sensitivityBody.firstChild);
+    }
+
+    const deltas = [-1.0, -0.5, 0, 0.5, 1.0];
+    const seen = new Set();
+
+    deltas.forEach((delta) => {
+      const scenarioChurn = Math.max(0.1, Number((baseChurn + delta).toFixed(2)));
+      if (seen.has(scenarioChurn)) return;
+      seen.add(scenarioChurn);
+
+      const churnRate = scenarioChurn / 100;
+      const netChurnRate = (scenarioChurn - expansion) / 100;
+      const ltv = grossProfit / churnRate;
+      const ratio = cac > 0 ? ltv / cac : 0;
+      const mrr12m = Math.pow(1 - netChurnRate, 12) * 100;
+
+      const row = document.createElement("tr");
+      if (delta === 0) {
+        row.setAttribute("data-current", "true");
+      }
+
+      const cells = [
+        delta === 0 ? `${scenarioChurn.toFixed(1)}% (Current)` : `${scenarioChurn.toFixed(1)}%`,
+        `${(1 / churnRate).toFixed(1)} mo`,
+        formatCurrency(ltv),
+        cac > 0 ? `${ratio.toFixed(2)}x` : "N/A",
+        `${mrr12m.toFixed(1)}%`
+      ];
+
+      cells.forEach((text) => {
+        const td = document.createElement("td");
+        td.textContent = text;
+        row.appendChild(td);
+      });
+
+      sensitivityBody.appendChild(row);
+    });
+  };
+
+  const calculate = () => {
+    const arpa = parseFloat(arpaInput.value);
+    const gm = parseFloat(gmInput.value);
+    const churn = parseFloat(churnInput.value);
+    const expansion = parseFloat(expansionInput.value);
+    const cac = parseFloat(cacInput.value);
+
+    if (
+      Number.isNaN(arpa) || arpa <= 0 ||
+      Number.isNaN(gm) || gm <= 0 || gm > 100 ||
+      Number.isNaN(churn) || churn <= 0 || churn > 100 ||
+      Number.isNaN(expansion) || expansion < 0 || expansion > 100 ||
+      Number.isNaN(cac) || cac < 0
+    ) {
+      errorMsg.textContent = "Enter valid positive numbers (Gross Margin and Churn must be between 0.1% and 100%).";
+      return;
+    }
+
+    errorMsg.textContent = "";
+
+    const grossProfit = arpa * (gm / 100);
+    const churnRate = churn / 100;
+    const netChurnRate = (churn - expansion) / 100;
+    const lifetimeMonths = 1 / churnRate;
+    const ltv = grossProfit / churnRate;
+    const paybackMonths = grossProfit > 0 ? cac / grossProfit : 0;
+    const ltvCacRatio = cac > 0 ? ltv / cac : 0;
+    const annualNrr = Math.pow(1 - netChurnRate, 12) * 100;
+
+    ltvOutput.textContent = formatCurrency(ltv);
+    ltvCacOutput.textContent = cac > 0 ? `${ltvCacRatio.toFixed(2)}x` : "N/A";
+    paybackOutput.textContent = cac > 0 ? `${paybackMonths.toFixed(1)} mo` : "0.0 mo";
+    lifetimeOutput.textContent = `${lifetimeMonths.toFixed(1)} mo`;
+    nrrOutput.textContent = `${annualNrr.toFixed(1)}%`;
+    grossProfitOutput.textContent = `${formatCurrencyExact(grossProfit)}/mo`;
+    healthStatus.textContent = cac > 0 ? getHealthLabel(ltvCacRatio, paybackMonths) : "Zero CAC";
+
+    renderSensitivity(grossProfit, cac, churn, expansion);
+  };
+
+  const resetDefaults = () => {
+    arpaInput.value = DEFAULTS.arpa;
+    gmInput.value = DEFAULTS.gm;
+    churnInput.value = DEFAULTS.churn;
+    expansionInput.value = DEFAULTS.expansion;
+    cacInput.value = DEFAULTS.cac;
+    calculate();
+  };
+
+  [arpaInput, gmInput, churnInput, expansionInput, cacInput].forEach((input) => {
+    input.addEventListener("input", calculate);
+  });
+  calcBtn.addEventListener("click", calculate);
+  resetBtn.addEventListener("click", resetDefaults);
+
+  calculate();
+})();</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "SaaS Unit Economics Calculator (LTV, CAC, Payback & Churn)", "url": "https://zzzwww3.github.io/webtools-lab/tools/saas-unit-economics-ltv-cac-calculator/", "applicationCategory": "UtilitiesApplication", "operatingSystem": "All", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Why does this calculator include Gross Margin in LTV and CAC Payback?", "acceptedAnswer": {"@type": "Answer", "text": "Gross Margin adjusts revenue for direct costs such as cloud hosting, third-party APIs, and customer support. Using raw ARPA without gross margin inflates LTV and makes CAC payback look faster than actual cash recovery."}}, {"@type": "Question", "name": "What happens if my Monthly Expansion Rate is higher than my Gross Churn?", "acceptedAnswer": {"@type": "Answer", "text": "A standard 1 / Churn formula divides by zero or turns negative when net churn is zero or negative. This tool uses Gross Churn for baseline LTV and reports Net Revenue Retention (NRR) separately so expansion does not mask logo attrition."}}, {"@type": "Question", "name": "What are healthy benchmarks for LTV:CAC ratio and CAC Payback?", "acceptedAnswer": {"@type": "Answer", "text": "An LTV:CAC ratio of 3:1 or higher with a CAC payback period under 12 months is widely considered healthy for SMB and mid-market SaaS. Enterprise SaaS can sustain 15 to 24 month payback if annual gross retention exceeds 90%."}}, {"@type": "Question", "name": "Which costs should be included in Customer Acquisition Cost (CAC)?", "acceptedAnswer": {"@type": "Answer", "text": "Include all fully loaded sales and marketing expenses for a period—ad spend, SDR and AE salaries, commissions, and marketing tools—divided by the number of new paying customers acquired in that same period."}}]}</script>
+</body>
+</html>
