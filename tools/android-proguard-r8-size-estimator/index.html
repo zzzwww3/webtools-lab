@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Android APK / AAB Download Size &amp; Cellular Data Estimator | ZeroCost Utility Lab</title>
+<meta name="description" content="Estimate Android APK and AAB Play Store download size, device install footprint, and cellular drop-off risk from DEX, resource, and native library sizes." />
+<link rel="canonical" href="https://zzzwww3.github.io/webtools-lab/tools/android-proguard-r8-size-estimator/" />
+<style>
+:root{--bg:#0b1120;--card:#111827;--muted:#94a3b8;--text:#f8fafc;--accent:#14b8a6;--accent2:#38bdf8;--border:#1e293b}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.65}
+a{color:var(--accent2);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:940px;margin:0 auto;padding:24px 16px 64px}
+.nav{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;border-bottom:1px solid var(--border);padding-bottom:14px;margin-bottom:24px}
+.brand{font-weight:800;font-size:18px;color:var(--text)}
+.nav-links{display:flex;gap:14px;font-size:14px}
+.badge{display:inline-block;background:rgba(20,184,166,.14);color:#5eead4;border:1px solid rgba(20,184,166,.35);border-radius:999px;padding:4px 12px;font-size:12px;font-weight:700}
+h1{font-size:clamp(24px,3.2vw,34px);line-height:1.25;margin:10px 0 8px}
+.lead{color:var(--muted);font-size:16px;margin:0 0 22px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;margin:18px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+label{display:block;font-size:13px;font-weight:600;color:#cbd5e1;margin-bottom:6px}
+input,select,textarea{width:100%;padding:10px 12px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#f8fafc;font-size:14px;font-family:inherit}
+textarea{min-height:130px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+button,.btn{display:inline-block;background:var(--accent);color:#042f2e;border:none;border-radius:8px;padding:10px 16px;font-weight:700;font-size:14px;cursor:pointer}
+button:hover,.btn:hover{filter:brightness(1.08);text-decoration:none}
+.btn-ghost{background:#1e293b;color:#e2e8f0}
+pre{background:#020617;border:1px solid var(--border);border-radius:10px;padding:14px;overflow-x:auto;font-size:13px;color:#e2e8f0}
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:14px}
+.kpi{background:#0f172a;border:1px solid var(--border);border-radius:10px;padding:12px}
+.kpi-lbl{font-size:12px;color:var(--muted);text-transform:uppercase}
+.kpi-val{font-size:22px;font-weight:800;color:#5eead4;margin-top:4px}
+h2{font-size:20px;margin:28px 0 10px;border-left:4px solid var(--accent);padding-left:10px}
+.faq{border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:10px 0;background:var(--card)}
+.faq-q{font-weight:700;margin:0 0 6px}
+.faq-a{margin:0;color:#cbd5e1;font-size:14px}
+.footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--border);font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="nav">
+    <a class="brand" href="../../index.html">ZeroCost Utility Lab</a>
+    <div class="nav-links">
+      <a href="../../index.html">All Tools</a>
+      <a href="../../about.html">About</a>
+      <a href="../../privacy.html">Privacy</a>
+      
+    </div>
+  </nav>
+
+  <span class="badge">Mobile Engineering · 100% Client-Side</span>
+  <h1>Android APK / AAB Download Size &amp; Cellular Data Estimator</h1>
+  <p class="lead">Estimate Play Store compressed download size, on-device ART install footprint, and cellular conversion drop-off risk from your Android build breakdown.</p>
+
+  <div class="card">
+  <div class="preset-bar" role="group" aria-label="App profile presets">
+    <button type="button" id="preset-lean">Lean Utility (AAB)</button>
+    <button type="button" id="preset-commerce">Mid-Size Commerce (AAB)</button>
+    <button type="button" id="preset-heavy">Heavy SDK / Game (APK)</button>
+  </div>
+
+  <form id="estimator-form">
+    <div class="input-grid">
+      <div class="field">
+        <label for="format-select">Distribution Format</label>
+        <select id="format-select">
+          <option value="aab" selected>Android App Bundle (AAB - Split Delivery)</option>
+          <option value="apk">Universal APK (All ABIs &amp; Densities)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="network-speed">Target Cellular Network</label>
+        <select id="network-speed">
+          <option value="25">4G LTE (25 Mbps)</option>
+          <option value="8" selected>Average 3G/4G (8 Mbps)</option>
+          <option value="2">Emerging Market 3G (2 Mbps)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="dex-mb">DEX Bytecode Size (MB)</label>
+        <input id="dex-mb" type="number" min="0" step="0.5" value="14.5" />
+      </div>
+
+      <div class="field">
+        <label for="res-mb">Resources &amp; Manifest (MB)</label>
+        <input id="res-mb" type="number" min="0" step="0.5" value="22.0" />
+      </div>
+
+      <div class="field">
+        <label for="native-mb">Native Libraries Total (lib/*.so MB)</label>
+        <input id="native-mb" type="number" min="0" step="0.5" value="24.0" />
+      </div>
+
+      <div class="field">
+        <label for="abi-count">Bundled CPU ABIs</label>
+        <select id="abi-count">
+          <option value="1">1 ABI (e.g., arm64-v8a only)</option>
+          <option value="2">2 ABIs (arm64-v8a + armeabi-v7a)</option>
+          <option value="3" selected>3 ABIs (+ x86_64)</option>
+          <option value="4">4 ABIs (+ x86)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="assets-mb">Raw Assets Folder (assets/ MB)</label>
+        <input id="assets-mb" type="number" min="0" step="0.5" value="9.5" />
+      </div>
+
+      <div class="field">
+        <label for="asset-comp">Asset Compressibility</label>
+        <select id="asset-comp">
+          <option value="mixed" selected>Mixed (Fonts, Lottie, Images)</option>
+          <option value="compressed">Already Compressed (WebP, MP4, Zip)</option>
+          <option value="uncompressed">Uncompressed (JSON, SQLite, Text)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="button" id="estimate-btn">Recalculate Estimate</button>
+    </div>
+  </form>
+
+  <div class="results" aria-live="polite">
+    <div class="metric">
+      <span class="metric-label">Play Store Download Size</span>
+      <strong id="out-download-size">--</strong>
+    </div>
+    <div class="metric">
+      <span class="metric-label">Device Install Footprint</span>
+      <strong id="out-install-size">--</strong>
+    </div>
+    <div class="metric">
+      <span class="metric-label">Uncompressed Build Total</span>
+      <strong id="out-raw-total">--</strong>
+    </div>
+    <div class="metric">
+      <span class="metric-label">Compression &amp; Split Savings</span>
+      <strong id="out-savings-pct">--</strong>
+    </div>
+    <div class="metric">
+      <span class="metric-label">Estimated Cellular Download Time</span>
+      <strong id="out-download-time">--</strong>
+    </div>
+    <div class="metric">
+      <span class="metric-label">Cellular Conversion Drop-Off Risk</span>
+      <strong id="out-dropoff-risk">--</strong>
+    </div>
+    <div class="metric metric-wide">
+      <span class="metric-label">Play Store Limit Check</span>
+      <strong id="out-limit-status">--</strong>
+    </div>
+    <div class="metric metric-wide">
+      <span class="metric-label">Compressed Download Breakdown</span>
+      <span id="out-breakdown">--</span>
+    </div>
+  </div>
+</div>
+
+  
+
+  <h2>How Play Store Compression and AAB Splitting Work</h2><p>Play Store does not serve raw build artifacts directly. When you upload an Android App Bundle (AAB), Google Play strips unused CPU architectures (ABIs) and delivers only the target device&#x27;s ABI, screen density, and language splits, then applies Brotli or Deflate compression. DEX bytecode typically shrinks by around 50%, while XML resources and uncompressed assets shrink by 35% to 65%. In contrast, a universal APK ships every bundled ABI and resource bucket in one archive. Setting the ABI count in this estimator models how multi-architecture native libraries (arm64-v8a, armeabi-v7a, x86_64) multiply universal APK payloads compared to single-ABI AAB delivery.</p><h2>Install Footprint vs. Over-the-Air Download Size</h2><p>Network transfer size and on-device storage footprint measure different stages of the app lifecycle. Download size reflects compressed bytes transferred over cellular or Wi-Fi, whereas install size reflects extracted files plus Android Runtime (ART) compilation artifacts. During installation, Android unpacks native libraries (unless extractNativeLibs is false) and compiles DEX bytecode into .odex, .vdex, and .art caches, which commonly expand DEX footprint by 15% to 25%. Already-compressed assets such as WebP images, MP4 video, or encrypted databases barely shrink in transit, so they contribute almost 1:1 to both cellular data usage and final device storage.</p><h2>Cellular Conversion Drop-Off and 150 MB Limit Edge Cases</h2><p>Google Play enforces a 150 MB compressed limit on AAB base modules and a 100 MB limit on standalone APKs. Even below those hard caps, cellular conversion drops steadily as payload size rises. Based on published Play Console benchmarks, apps above 40 MB face measurable drop-off on 3G and metered LTE plans, while payloads nearing 100 MB often trigger user deferral to Wi-Fi. To trim bloat before shipping, enable R8 full mode with resource shrinking, move large media or ML models into Play Asset Delivery packs, and audit transitive SDK dependencies for duplicate native .so binaries.</p>
+
+  <h2>Frequently Asked Questions</h2>
+  <div class="faq"><p class="faq-q">What is the maximum Play Store download size for an AAB or APK?</p><p class="faq-a">Google Play enforces a 150 MB compressed download limit for the base module of an Android App Bundle (AAB) and a 100 MB limit for legacy standalone APKs. Apps exceeding 150 MB must offload large assets into Play Asset Delivery (PAD) packs or Play Feature Delivery dynamic modules.</p></div><div class="faq"><p class="faq-q">Why is the installed app footprint larger than the Play Store download size?</p><p class="faq-a">On-device install size is larger because Play Store delivers Brotli- or Deflate-compressed archives over the network, while Android decompresses resources and assets during installation. Additionally, Android Runtime (ART) compiles DEX bytecode into ahead-of-time native profiles (.oat and .vdex files), adding roughly 15% to 25% overhead on top of raw DEX size.</p></div><div class="faq"><p class="faq-q">How much download size does switching from a universal APK to an AAB save?</p><p class="faq-a">An AAB lets Google Play generate device-specific split APKs that include only one CPU ABI (such as arm64-v8a), the device&#x27;s screen density resources, and the user&#x27;s active locales. A universal APK bundles every ABI and resource qualifier together, often inflating download size by 30% to 55%.</p></div><div class="faq"><p class="faq-q">At what download size does cellular conversion drop-off become significant?</p><p class="faq-a">Google Play studies show install conversion drops noticeably as download size grows, especially on metered cellular connections in emerging markets. Crossing 50 MB increases user hesitation, and exceeding 100 MB triggers cellular download warnings or Wi-Fi deferral prompts that sharply reduce organic install completion.</p></div>
+
+  <footer class="footer">
+    <span>© 2026 ZeroCost Utility Lab · Runs 100% locally in your browser.</span>
+    <span><a href="../../about.html">About</a> · <a href="../../privacy.html">Privacy Policy</a></span>
+  </footer>
+</div>
+<script>(() => {
+  const els = {
+    format: document.getElementById('format-select'),
+    dex: document.getElementById('dex-mb'),
+    res: document.getElementById('res-mb'),
+    native: document.getElementById('native-mb'),
+    abis: document.getElementById('abi-count'),
+    assets: document.getElementById('assets-mb'),
+    assetComp: document.getElementById('asset-comp'),
+    network: document.getElementById('network-speed'),
+    calcBtn: document.getElementById('estimate-btn'),
+    presetLean: document.getElementById('preset-lean'),
+    presetCommerce: document.getElementById('preset-commerce'),
+    presetHeavy: document.getElementById('preset-heavy'),
+    outDownload: document.getElementById('out-download-size'),
+    outInstall: document.getElementById('out-install-size'),
+    outRaw: document.getElementById('out-raw-total'),
+    outSavings: document.getElementById('out-savings-pct'),
+    outTime: document.getElementById('out-download-time'),
+    outRisk: document.getElementById('out-dropoff-risk'),
+    outLimit: document.getElementById('out-limit-status'),
+    outBreakdown: document.getElementById('out-breakdown')
+  };
+
+  const clampNum = (val, min = 0) => {
+    const n = Number.parseFloat(val);
+    return Number.isFinite(n) && n >= min ? n : min;
+  };
+
+  const formatDuration = (seconds) => {
+    if (seconds < 1) return '< 1s';
+    if (seconds < 60) return `${Math.round(seconds)}s`;
+    const mins = Math.floor(seconds / 60);
+    const rem = Math.round(seconds % 60);
+    return `${mins}m ${rem}s`;
+  };
+
+  const applyPreset = (cfg) => {
+    els.format.value = cfg.format;
+    els.dex.value = cfg.dex;
+    els.res.value = cfg.res;
+    els.native.value = cfg.native;
+    els.abis.value = cfg.abis;
+    els.assets.value = cfg.assets;
+    els.assetComp.value = cfg.assetComp;
+    els.network.value = cfg.network;
+    calculate();
+  };
+
+  const calculate = () => {
+    const format = els.format.value;
+    const isAab = format === 'aab';
+    const dexRaw = clampNum(els.dex.value);
+    const resRaw = clampNum(els.res.value);
+    const nativeRaw = clampNum(els.native.value);
+    const abiCount = Math.max(1, Number.parseInt(els.abis.value, 10) || 1);
+    const assetsRaw = clampNum(els.assets.value);
+    const assetCompType = els.assetComp.value;
+    const mbps = Math.max(0.5, clampNum(els.network.value, 0.5));
+
+    const rawTotal = dexRaw + resRaw + nativeRaw + assetsRaw;
+
+    // Compression & AAB split ratios
+    const dexDl = dexRaw * (isAab ? 0.48 : 0.52);
+    const resDl = resRaw * (isAab ? 0.42 : 0.68);
+    const nativeDeliveredRaw = isAab ? nativeRaw / abiCount : nativeRaw;
+    const nativeDl = nativeDeliveredRaw * (isAab ? 0.46 : 0.50);
+
+    const assetRatioMap = {
+      mixed: isAab ? 0.78 : 0.82,
+      compressed: 0.97,
+      uncompressed: isAab ? 0.34 : 0.38
+    };
+    const assetsDl = assetsRaw * (assetRatioMap[assetCompType] ?? 0.80);
+
+    // Base manifest/signature overhead (~0.4 MB)
+    const overheadDl = rawTotal > 0 ? 0.4 : 0;
+    const downloadSize = dexDl + resDl + nativeDl + assetsDl + overheadDl;
+
+    // Install footprint: extracted DEX + ART (.oat/.vdex ~20% overhead), delivered resources, native libs, assets
+    const resInstalled = resRaw * (isAab ? 0.62 : 1.0);
+    const installSize = (dexRaw * 1.20) + resInstalled + nativeDeliveredRaw + assetsRaw;
+
+    const savingsPct = rawTotal > 0 ? Math.max(0, ((rawTotal - downloadSize) / rawTotal) * 100) : 0;
+
+    // Download time in seconds: (MB * 8 bits) / Mbps * 1.12 protocol overhead
+    const downloadSeconds = downloadSize > 0 ? ((downloadSize * 8) / mbps) * 1.12 : 0;
+
+    // Cellular conversion drop-off risk heuristic (~1% per 6 MB above 10 MB, steeper past 60 MB & 100 MB)
+    let penaltyPct = 0;
+    if (downloadSize > 10) {
+      penaltyPct = ((downloadSize - 10) / 6) * 0.85;
+      if (downloadSize > 60) penaltyPct += (downloadSize - 60) * 0.14;
+      if (downloadSize > 100) penaltyPct += (downloadSize - 100) * 0.22;
+    }
+    penaltyPct = Math.min(45, penaltyPct);
+
+    let riskLabel = 'Low';
+    if (downloadSize >= 100) {
+      riskLabel = 'Severe';
+    } else if (downloadSize >= 60) {
+      riskLabel = 'High';
+    } else if (downloadSize >= 30) {
+      riskLabel = 'Moderate';
+    }
+
+    const storeLimit = isAab ? 150 : 100;
+    let limitText = `Within ${storeLimit} MB ${format.toUpperCase()} limit`;
+    if (downloadSize > storeLimit) {
+      limitText = `Exceeds ${storeLimit} MB ${format.toUpperCase()} limit (+${(downloadSize - storeLimit).toFixed(1)} MB)`;
+    } else if (downloadSize > storeLimit * 0.85) {
+      limitText = `Near ${storeLimit} MB ${format.toUpperCase()} limit (${(storeLimit - downloadSize).toFixed(1)} MB headroom)`;
+    }
+
+    els.outDownload.textContent = `${downloadSize.toFixed(1)} MB`;
+    els.outInstall.textContent = `${installSize.toFixed(1)} MB`;
+    els.outRaw.textContent = `${rawTotal.toFixed(1)} MB`;
+    els.outSavings.textContent = `${savingsPct.toFixed(0)}% smaller`;
+    els.outTime.textContent = `${formatDuration(downloadSeconds)} @ ${mbps} Mbps`;
+    els.outRisk.textContent = `${riskLabel} (~${penaltyPct.toFixed(1)}% est. drop-off)`;
+    els.outLimit.textContent = limitText;
+    els.outBreakdown.textContent = `DEX ${dexDl.toFixed(1)} MB | Res ${resDl.toFixed(1)} MB | Native ${nativeDl.toFixed(1)} MB | Assets ${assetsDl.toFixed(1)} MB`;
+  };
+
+  [els.format, els.dex, els.res, els.native, els.abis, els.assets, els.assetComp, els.network].forEach((el) => {
+    el.addEventListener('input', calculate);
+    el.addEventListener('change', calculate);
+  });
+
+  els.calcBtn.addEventListener('click', calculate);
+
+  els.presetLean.addEventListener('click', () => {
+    applyPreset({ format: 'aab', dex: '6.5', res: '8.0', native: '4.0', abis: '2', assets: '2.0', assetComp: 'mixed', network: '8' });
+  });
+
+  els.presetCommerce.addEventListener('click', () => {
+    applyPreset({ format: 'aab', dex: '14.5', res: '22.0', native: '24.0', abis: '3', assets: '9.5', assetComp: 'mixed', network: '8' });
+  });
+
+  els.presetHeavy.addEventListener('click', () => {
+    applyPreset({ format: 'apk', dex: '24.0', res: '38.0', native: '68.0', abis: '4', assets: '42.0', assetComp: 'compressed', network: '2' });
+  });
+
+  calculate();
+})();</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Android APK / AAB Download Size & Cellular Data Estimator", "url": "https://zzzwww3.github.io/webtools-lab/tools/android-proguard-r8-size-estimator/", "applicationCategory": "UtilitiesApplication", "operatingSystem": "All", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is the maximum Play Store download size for an AAB or APK?", "acceptedAnswer": {"@type": "Answer", "text": "Google Play enforces a 150 MB compressed download limit for the base module of an Android App Bundle (AAB) and a 100 MB limit for legacy standalone APKs. Apps exceeding 150 MB must offload large assets into Play Asset Delivery (PAD) packs or Play Feature Delivery dynamic modules."}}, {"@type": "Question", "name": "Why is the installed app footprint larger than the Play Store download size?", "acceptedAnswer": {"@type": "Answer", "text": "On-device install size is larger because Play Store delivers Brotli- or Deflate-compressed archives over the network, while Android decompresses resources and assets during installation. Additionally, Android Runtime (ART) compiles DEX bytecode into ahead-of-time native profiles (.oat and .vdex files), adding roughly 15% to 25% overhead on top of raw DEX size."}}, {"@type": "Question", "name": "How much download size does switching from a universal APK to an AAB save?", "acceptedAnswer": {"@type": "Answer", "text": "An AAB lets Google Play generate device-specific split APKs that include only one CPU ABI (such as arm64-v8a), the device's screen density resources, and the user's active locales. A universal APK bundles every ABI and resource qualifier together, often inflating download size by 30% to 55%."}}, {"@type": "Question", "name": "At what download size does cellular conversion drop-off become significant?", "acceptedAnswer": {"@type": "Answer", "text": "Google Play studies show install conversion drops noticeably as download size grows, especially on metered cellular connections in emerging markets. Crossing 50 MB increases user hesitation, and exceeding 100 MB triggers cellular download warnings or Wi-Fi deferral prompts that sharply reduce organic install completion."}}]}</script>
+</body>
+</html>
